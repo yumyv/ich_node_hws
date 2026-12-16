@@ -1,0 +1,4 @@
+lorem
+foo
+some text
+hello
