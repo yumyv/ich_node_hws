@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Chat</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      box-sizing: border-box;
+      background: #ccc;
+    }
+    main {
+      margin: 0 auto;
+      padding: 20px;
+      width: 1200px;
+      background: white;
+    }
+    small {
+      padding-left: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Simple Chat</h1>
+      <span id="status" role="status">Connecting...</span>
+    </header>
+    <div id="messages" role="log" aria-label="Chat messages"></div>
+    <form class="form">
+      <input id="message" aria-label="Message" placeholder="Type a message..." autocomplete="off" required>
+      <button class="button" type="submit" disabled>Send Message</button>
+    </form>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io({ transports: ['websocket'] });
+    const form = document.querySelector('.form');
+    const input = document.querySelector('#message');
+    const button = document.querySelector('.button');
+    const messages = document.querySelector('#messages');
+    const statusText = document.querySelector('#status');
+
+    const updateStatus = connected => {
+      statusText.textContent = connected ? 'Connected' : 'Disconnected';
+      statusText.classList.toggle('online', connected);
+      button.disabled = !connected;
+    };
+
+    socket.on('connect', () => updateStatus(true));
+    socket.on('disconnect', () => updateStatus(false));
+    socket.on('connect_error', () => updateStatus(false));
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const text = input.value.trim();
+
+      if (!text || !socket.connected) return;
+
+      socket.emit('message', text);
+      input.value = '';
+      input.focus();
+    });
+
+    const showMessage = (text, mine) => {
+      const item = document.createElement('p');
+      item.textContent = text;
+
+      if (mine) {
+        item.className = 'mine';
+        const confirmation = document.createElement('small');
+        confirmation.textContent = 'Received by server';
+        item.append(confirmation);
+      }
+
+      messages.append(item);
+      messages.scrollTop = messages.scrollHeight;
+    };
+
+    socket.on('confirmation', text => showMessage(text, true));
+    socket.on('message', text => showMessage(text, false));
+  </script>
+</body>
+</html>
