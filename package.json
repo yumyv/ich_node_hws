@@ -1,0 +1,19 @@
+{
+  "name": "homework-8",
+  "version": "1.0.0",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "mysql2": "^3.15.3",
+    "sequelize": "^6.37.7"
+  },
+  "type": "module",
+  "devDependencies": {
+    "sequelize-cli": "^6.6.3"
+  }
+}
